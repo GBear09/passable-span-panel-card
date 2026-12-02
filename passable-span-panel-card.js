@@ -1,6 +1,6 @@
 /**
  * Passable Span Panel Card
- * Version: 1.2.0
+ * Version: 1.3.0
  * GitHub: https://github.com/GBear09/passable-span-panel-card
  * 
  * Sleek, universal Home Assistant custom dashboard card for visual breaker
@@ -8,7 +8,7 @@
  * of Span smart electrical panels.
  */
 
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.3.0";
 
 const LitElement = Object.getPrototypeOf(
   customElements.get("ha-panel-lovelace") ||
@@ -497,6 +497,7 @@ class PassableSpanPanelCard extends LitElement {
               @click=${(e) => this._openPriorityMenu(e, breaker)}
               title="Change Priority"
             >
+              <ha-ripple></ha-ripple>
               <span>${currentLabel}</span>
               <ha-icon icon="mdi:chevron-down" class="dropdown-arrow"></ha-icon>
 
@@ -534,6 +535,7 @@ class PassableSpanPanelCard extends LitElement {
         style="${layoutStyle}"
         @click=${() => this._showMoreInfo(breaker.power_entity)}
       >
+        <ha-ripple></ha-ripple>
         <div
           class="breaker-switch-area ${isLocked ? 'locked' : ''}"
           @click=${(e) => {
@@ -543,6 +545,7 @@ class PassableSpanPanelCard extends LitElement {
             }
           }}
         >
+          <ha-ripple></ha-ripple>
           <div class="breaker-track ${isOn ? "on" : "off"} ${outageState.isShed ? "shed-track" : ""}">
             <div
               class="breaker-handle ${isOn ? "on" : "off"} ${isLocked ? "locked" : ""}"
@@ -620,6 +623,7 @@ class PassableSpanPanelCard extends LitElement {
                 this._closePriorityMenu();
               }}
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon=${opt.icon} class="popover-icon ${opt.colorClass}"></ha-icon>
               <span class="popover-label">${opt.label}</span>
               ${isSelected
@@ -663,6 +667,7 @@ class PassableSpanPanelCard extends LitElement {
               aria-label="Close"
               title="Close"
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon="mdi:close"></ha-icon>
             </button>
             <div class="sheet-header-text">
@@ -681,6 +686,7 @@ class PassableSpanPanelCard extends LitElement {
                     this._closePriorityMenu();
                   }}
                 >
+                  <ha-ripple></ha-ripple>
                   <div class="sheet-icon-wrapper ${opt.colorClass}">
                     <ha-icon icon=${opt.icon}></ha-icon>
                   </div>
@@ -856,6 +862,7 @@ class PassableSpanPanelCard extends LitElement {
                 this._sortByPower = !this._sortByPower;
               }}
             >
+              <ha-ripple></ha-ripple>
               <ha-icon icon="mdi:sort-variant"></ha-icon>
               ${this._sortByPower ? "By Power" : "Panel View"}
             </div>
@@ -1150,6 +1157,10 @@ class PassableSpanPanelCard extends LitElement {
         letter-spacing: 0.05em;
       }
       .sort-btn {
+        position: relative;
+        overflow: hidden;
+        min-height: 36px;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         gap: 6px;
@@ -1347,6 +1358,8 @@ class PassableSpanPanelCard extends LitElement {
 
       /* BREAKER HANDLE & TRACK (Hardware Switch Metaphor) */
       .breaker-switch-area {
+        position: relative;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1416,7 +1429,8 @@ class PassableSpanPanelCard extends LitElement {
       /* METRICS */
       .breaker-metrics {
         display: flex;
-        gap: 12px;
+        flex-wrap: wrap;
+        gap: 6px 10px;
         font-size: 0.8em;
         font-variant-numeric: tabular-nums;
         color: var(--m3-on-surface-variant);
@@ -1435,6 +1449,8 @@ class PassableSpanPanelCard extends LitElement {
       .priority-btn {
         font-size: 0.72em;
         font-weight: 700;
+        min-height: 32px;
+        box-sizing: border-box;
         padding: 4px 10px;
         border-radius: var(--m3-radius-full);
         text-transform: uppercase;
@@ -1448,6 +1464,9 @@ class PassableSpanPanelCard extends LitElement {
         flex-shrink: 0;
         transition: background var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
         user-select: none;
+      }
+      .priority-btn:not(.active) {
+        overflow: hidden;
       }
       .priority-btn:hover {
         filter: brightness(1.06);
@@ -1519,6 +1538,10 @@ class PassableSpanPanelCard extends LitElement {
         }
       }
       .popover-item {
+        position: relative;
+        overflow: hidden;
+        min-height: 36px;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -1565,7 +1588,6 @@ class PassableSpanPanelCard extends LitElement {
         height: 100vh;
         z-index: 10000;
         background: rgba(0, 0, 0, 0.56);
-        backdrop-filter: blur(4px);
         display: flex;
         align-items: flex-end;
         justify-content: center;
@@ -1621,6 +1643,8 @@ class PassableSpanPanelCard extends LitElement {
         flex: 1;
       }
       .close-button {
+        position: relative;
+        overflow: hidden;
         background: transparent;
         border: none;
         width: 40px;
@@ -1665,6 +1689,10 @@ class PassableSpanPanelCard extends LitElement {
         gap: 8px;
       }
       .sheet-option-row {
+        position: relative;
+        overflow: hidden;
+        min-height: 44px;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         gap: 12px;
@@ -2004,13 +2032,20 @@ class PassableSpanPanelCardEditor extends LitElement {
       }
       .input-text {
         width: 100%;
+        min-height: 44px;
         padding: 10px 12px;
-        border-radius: var(--md-sys-shape-corner-small, 8px);
-        border: 1px solid var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.25)));
-        background: var(--md-sys-color-surface-container-highest, var(--card-background-color, rgba(128, 128, 128, 0.08)));
+        border-radius: 4px;
+        border: 1px solid var(--md-sys-color-outline, var(--secondary-text-color, #79747e));
+        background: transparent;
         color: var(--md-sys-color-on-surface, var(--primary-text-color));
         font-size: 0.95em;
         box-sizing: border-box;
+        transition: border-color 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00), box-shadow 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00);
+      }
+      .input-text:focus {
+        border-color: var(--md-sys-color-primary, var(--primary-color));
+        box-shadow: 0 0 0 1px var(--md-sys-color-primary, var(--primary-color));
+        outline: none;
       }
       .input-text:focus-visible {
         outline: var(--wa-focus-ring, 3px solid var(--md-sys-color-secondary, var(--primary-color)));

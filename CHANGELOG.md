@@ -5,6 +5,13 @@ All notable changes to **Passable Span Panel Card** will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-02
+
+### Changed
+- **M3E Compliance**: Removed non-M3 `backdrop-filter: blur(4px)` from the mobile bottom sheet scrim.
+- **M3 Outlined Inputs**: Upgraded editor `.input-text` fields to M3 Outlined style (transparent background, 1px `--md-sys-color-outline` border, 4px radius, 44px min-height).
+- **Ripples & Touch Targets**: Added `<ha-ripple>` with `position: relative; overflow: hidden;` to interactive buttons, circuits, popover items, and bottom-sheet rows, with 32–44px+ touch targets and mobile-safe wrapping on `.breaker-metrics`.
+
 ## [1.2.0] - 2026-12-01
 
 ### Changed
