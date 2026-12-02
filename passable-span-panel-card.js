@@ -1,6 +1,6 @@
 /**
  * Passable Span Panel Card
- * Version: 1.1.2
+ * Version: 1.2.0
  * GitHub: https://github.com/GBear09/passable-span-panel-card
  * 
  * Sleek, universal Home Assistant custom dashboard card for visual breaker
@@ -8,10 +8,13 @@
  * of Span smart electrical panels.
  */
 
-const CARD_VERSION = "1.1.3";
+const CARD_VERSION = "1.2.0";
 
 const LitElement = Object.getPrototypeOf(
-  customElements.get("hui-entities-card")
+  customElements.get("ha-panel-lovelace") ||
+    customElements.get("hui-entities-card") ||
+    customElements.get("hui-masonry-view") ||
+    customElements.get("hc-main")
 );
 const html = LitElement.prototype.html;
 const css = LitElement.prototype.css;
@@ -59,16 +62,23 @@ class PassableSpanPanelCard extends LitElement {
     this._onSheetTouchStart = this._onSheetTouchStart.bind(this);
     this._onSheetTouchMove = this._onSheetTouchMove.bind(this);
     this._onSheetTouchEnd = this._onSheetTouchEnd.bind(this);
+    this._onKeyDown = (ev) => {
+      if (ev.key === "Escape" && this._activePriorityMenu) {
+        this._closePriorityMenu();
+      }
+    };
   }
 
   connectedCallback() {
     super.connectedCallback();
     window.addEventListener("click", this._handleOutsideClick);
+    window.addEventListener("keydown", this._onKeyDown);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     window.removeEventListener("click", this._handleOutsideClick);
+    window.removeEventListener("keydown", this._onKeyDown);
   }
 
   _handleOutsideClick() {
@@ -158,6 +168,19 @@ class PassableSpanPanelCard extends LitElement {
       );
     }
     this.config = config;
+  }
+
+  getCardSize() {
+    return 8;
+  }
+
+  getGridOptions() {
+    return {
+      columns: 12,
+      min_columns: 6,
+      rows: "auto",
+      min_rows: 2,
+    };
   }
 
   updated(changedProperties) {
@@ -623,6 +646,9 @@ class PassableSpanPanelCard extends LitElement {
       >
         <div
           class="bottom-sheet-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Off-Grid Circuit Priority"
           @click=${(e) => e.stopPropagation()}
           @touchstart=${this._onSheetTouchStart}
           @touchmove=${this._onSheetTouchMove}
@@ -630,8 +656,19 @@ class PassableSpanPanelCard extends LitElement {
         >
           <div class="sheet-handle" @click=${this._closePriorityMenu}></div>
           <div class="sheet-header">
-            <div class="sheet-title">Off-Grid Circuit Priority</div>
-            <div class="sheet-subtitle">${name}</div>
+            <button
+              type="button"
+              class="close-button"
+              @click=${this._closePriorityMenu}
+              aria-label="Close"
+              title="Close"
+            >
+              <ha-icon icon="mdi:close"></ha-icon>
+            </button>
+            <div class="sheet-header-text">
+              <div class="sheet-title">Off-Grid Circuit Priority</div>
+              <div class="sheet-subtitle">${name}</div>
+            </div>
           </div>
           <div class="sheet-options">
             ${options.map((opt) => {
@@ -843,14 +880,73 @@ class PassableSpanPanelCard extends LitElement {
       :host {
         display: block;
         width: 100%;
+        font-family: var(--ha-font-family-body, var(--font-family, inherit));
+
+        /* Material 3 Expressive Surface Hierarchy (Nerwyn Material You v5 + HA fallbacks) */
+        --m3-surface-low: var(--md-sys-color-surface-container-low, var(--card-background-color, #fff));
+        --m3-surface: var(--md-sys-color-surface-container, rgba(128, 128, 128, 0.08));
+        --m3-surface-high: var(--md-sys-color-surface-container-high, rgba(128, 128, 128, 0.12));
+        --m3-surface-highest: var(--md-sys-color-surface-container-highest, rgba(128, 128, 128, 0.16));
+        --m3-on-surface: var(--md-sys-color-on-surface, var(--primary-text-color));
+        --m3-on-surface-variant: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
+        --m3-outline-variant: var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.22)));
+
+        /* Material 3 Accent Roles */
+        --m3-primary: var(--md-sys-color-primary, var(--primary-color, #03a9f4));
+        --m3-on-primary: var(--md-sys-color-on-primary, var(--text-primary-color, #fff));
+        --m3-primary-container: var(--md-sys-color-primary-container, color-mix(in srgb, var(--m3-primary) 18%, transparent));
+        --m3-on-primary-container: var(--md-sys-color-on-primary-container, var(--m3-primary));
+        --m3-secondary-container: var(--md-sys-color-secondary-container, color-mix(in srgb, var(--m3-primary) 14%, var(--m3-surface-high)));
+        --m3-on-secondary-container: var(--md-sys-color-on-secondary-container, var(--m3-on-surface));
+        --m3-tertiary: var(--md-sys-color-tertiary, #9333ea);
+        --m3-tertiary-container: var(--md-sys-color-tertiary-container, color-mix(in srgb, var(--m3-tertiary) 18%, transparent));
+        --m3-on-tertiary-container: var(--md-sys-color-on-tertiary-container, var(--m3-tertiary));
+        --m3-error: var(--md-sys-color-error, var(--error-color, #dc2626));
+        --m3-error-container: var(--md-sys-color-error-container, color-mix(in srgb, var(--m3-error) 18%, transparent));
+        --m3-on-error-container: var(--md-sys-color-on-error-container, var(--m3-error));
+
+        /* Harmonized Semantic Colors */
+        --m3-good: var(--success-color, #16a34a);
+        --m3-warn: var(--warning-color, #d97706);
+        --m3-danger: var(--error-color, #dc2626);
+        --m3-info: var(--info-color, #0284c7);
+
+        /* Material 3 Expressive Shape Scale */
+        --m3-radius-card: var(--ha-card-border-radius, var(--md-sys-shape-corner-extra-large, 28px));
+        --m3-radius-inner: clamp(16px, calc(var(--ha-card-border-radius, 28px) - 8px), 20px);
+        --m3-radius-lg: var(--md-sys-shape-corner-large, 16px);
+        --m3-radius-md: var(--md-sys-shape-corner-medium, 12px);
+        --m3-radius-sm: var(--md-sys-shape-corner-small, 8px);
+        --m3-radius-full: var(--md-sys-shape-corner-full, 9999px);
+
+        /* Material 3 Expressive Spring Motion */
+        --m3-spatial-fast: var(--md-sys-motion-expressive-spatial-fast, 350ms cubic-bezier(0.42, 1.67, 0.21, 0.90));
+        --m3-spatial-default: var(--md-sys-motion-expressive-spatial-default, 500ms cubic-bezier(0.38, 1.21, 0.22, 1.00));
+        --m3-effects-fast: var(--md-sys-motion-expressive-effects-fast, 150ms cubic-bezier(0.31, 0.94, 0.34, 1.00));
+        --m3-effects-default: var(--md-sys-motion-expressive-effects-default, 200ms cubic-bezier(0.34, 0.80, 0.34, 1.00));
+
+        /* State Layers & Focus */
+        --m3-state-hover: color-mix(in srgb, var(--m3-on-surface) 8%, transparent);
+        --m3-state-press: color-mix(in srgb, var(--m3-on-surface) 12%, transparent);
+        --m3-focus-ring: var(--wa-focus-ring, 3px solid var(--md-sys-color-secondary, var(--m3-primary)));
+      }
+
+      button:focus-visible,
+      .sort-btn:focus-visible,
+      .priority-btn:focus-visible,
+      .breaker-switch-area:focus-visible,
+      .popover-item:focus-visible,
+      .sheet-option-row:focus-visible {
+        outline: var(--m3-focus-ring);
+        outline-offset: 2px;
       }
 
       ha-card {
-        border-radius: var(--ha-card-border-radius, 12px);
-        background: var(--ha-card-background, #fff);
-        box-shadow: var(--ha-card-box-shadow, 0 2px 4px rgba(0, 0, 0, 0.1));
+        border-radius: var(--m3-radius-card);
+        background: var(--ha-card-background, var(--m3-surface-low));
+        box-shadow: var(--ha-card-box-shadow, var(--md-sys-elevation-level1, 0 2px 4px rgba(0, 0, 0, 0.1)));
         overflow: hidden;
-        color: var(--primary-text-color);
+        color: var(--m3-on-surface);
         position: relative;
         z-index: 1;
         isolation: isolate;
@@ -858,12 +954,11 @@ class PassableSpanPanelCard extends LitElement {
 
       /* HEADER */
       .header {
-        padding: 16px 16px 0;
+        padding: 16px 16px 14px;
         display: flex;
         justify-content: space-between;
         align-items: flex-end;
-        border-bottom: 1px solid var(--divider-color, #e0e0e0);
-        padding-bottom: 16px;
+        border-bottom: 1px solid var(--m3-outline-variant);
         margin-bottom: 16px;
         flex-shrink: 0;
       }
@@ -872,15 +967,20 @@ class PassableSpanPanelCard extends LitElement {
         flex-direction: column;
       }
       .title {
-        font-size: 24px;
-        font-weight: 500;
+        font-family: var(--ha-font-family-heading, var(--font-family, inherit));
+        font-size: var(--md-sys-typescale-emphasized-headline-small-size, 22px);
+        font-weight: var(--md-sys-typescale-emphasized-headline-small-weight, 600);
+        line-height: var(--md-sys-typescale-headline-small-line-height, 28px);
+        letter-spacing: var(--md-sys-typescale-headline-small-tracking, -0.01em);
         margin: 0;
         display: flex;
         align-items: center;
+        color: var(--m3-on-surface);
       }
       .subtitle {
-        color: var(--secondary-text-color, #757575);
-        font-size: 14px;
+        color: var(--m3-on-surface-variant);
+        font-size: var(--md-sys-typescale-body-medium-size, 14px);
+        line-height: var(--md-sys-typescale-body-medium-line-height, 20px);
         margin-top: 4px;
         margin-bottom: 0;
       }
@@ -893,9 +993,10 @@ class PassableSpanPanelCard extends LitElement {
       }
       .status-chip {
         font-size: 11px;
-        font-weight: 500;
-        padding: 2px 8px;
-        border-radius: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        padding: 3px 9px;
+        border-radius: var(--m3-radius-full);
         text-transform: uppercase;
         letter-spacing: 0.05em;
         display: flex;
@@ -904,25 +1005,25 @@ class PassableSpanPanelCard extends LitElement {
         margin-top: 4px;
       }
       .status-chip.active {
-        background: rgba(var(--rgb-primary-color, 33, 150, 243), 0.15);
-        color: var(--primary-color, #2196f3);
+        background: var(--m3-primary-container);
+        color: var(--m3-on-primary-container);
       }
       .status-chip.info {
-        background: rgba(49, 130, 206, 0.15);
-        color: var(--info-color, #3182ce);
+        background: color-mix(in srgb, var(--m3-info) 16%, transparent);
+        color: var(--m3-info);
       }
       .status-chip.warning {
-        background: rgba(255, 152, 0, 0.15);
-        color: var(--warning-color, #ff9800);
+        background: color-mix(in srgb, var(--m3-warn) 16%, transparent);
+        color: var(--m3-warn);
       }
       .status-chip.grid-online {
-        background: rgba(76, 175, 80, 0.15);
-        color: #4caf50;
+        background: color-mix(in srgb, var(--m3-good) 16%, transparent);
+        color: var(--m3-good);
       }
       .status-chip.grid-down {
-        background: rgba(244, 67, 54, 0.2);
-        color: #f44336;
-        border: 1px solid rgba(244, 67, 54, 0.4);
+        background: color-mix(in srgb, var(--m3-danger) 18%, transparent);
+        color: var(--m3-danger);
+        border: 1px solid color-mix(in srgb, var(--m3-danger) 40%, transparent);
       }
       @keyframes alertPulse {
         0% { opacity: 1; transform: scale(1); }
@@ -936,9 +1037,9 @@ class PassableSpanPanelCard extends LitElement {
         display: flex;
         align-items: center;
         gap: 12px;
-        background: linear-gradient(135deg, rgba(244, 67, 54, 0.12) 0%, rgba(255, 152, 0, 0.12) 100%);
-        border: 1px solid rgba(244, 67, 54, 0.35);
-        border-radius: 10px;
+        background: linear-gradient(135deg, color-mix(in srgb, var(--m3-danger) 14%, transparent) 0%, color-mix(in srgb, var(--m3-warn) 14%, transparent) 100%);
+        border: 1px solid color-mix(in srgb, var(--m3-danger) 35%, transparent);
+        border-radius: var(--m3-radius-md);
         padding: 10px 14px;
         margin-bottom: 14px;
         animation: alertPulse 3s infinite ease-in-out;
@@ -946,9 +1047,9 @@ class PassableSpanPanelCard extends LitElement {
       .outage-banner-icon {
         width: 36px;
         height: 36px;
-        border-radius: 50%;
-        background: rgba(244, 67, 54, 0.2);
-        color: #f44336;
+        border-radius: var(--m3-radius-full);
+        background: color-mix(in srgb, var(--m3-danger) 20%, transparent);
+        color: var(--m3-danger);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -965,19 +1066,20 @@ class PassableSpanPanelCard extends LitElement {
       .outage-banner-title {
         font-weight: 700;
         font-size: 0.85em;
-        color: #f44336;
+        color: var(--m3-danger);
         letter-spacing: 0.03em;
       }
       .outage-banner-sub {
         font-size: 0.78em;
-        color: var(--secondary-text-color);
+        color: var(--m3-on-surface-variant);
+        font-variant-numeric: tabular-nums;
       }
       .outage-count-powered {
-        color: #4caf50;
+        color: var(--m3-good);
         font-weight: 600;
       }
       .outage-count-shed {
-        color: #f44336;
+        color: var(--m3-danger);
         font-weight: 600;
       }
 
@@ -989,37 +1091,38 @@ class PassableSpanPanelCard extends LitElement {
         font-size: 0.7em;
         font-weight: 700;
         padding: 2px 8px;
-        border-radius: 12px;
+        border-radius: var(--m3-radius-full);
         margin-bottom: 4px;
         width: fit-content;
         letter-spacing: 0.02em;
         user-select: none;
+        font-variant-numeric: tabular-nums;
       }
       .outage-badge ha-icon {
         --mdc-icon-size: 12px;
       }
       .outage-badge.outage-stays-on-powered {
-        background: rgba(76, 175, 80, 0.15);
-        color: #4caf50;
-        border: 1px solid rgba(76, 175, 80, 0.3);
+        background: color-mix(in srgb, var(--m3-good) 16%, transparent);
+        color: var(--m3-good);
+        border: 1px solid color-mix(in srgb, var(--m3-good) 32%, transparent);
       }
       .outage-badge.outage-until-battery-powered {
-        background: rgba(255, 152, 0, 0.15);
-        color: #ff9800;
-        border: 1px solid rgba(255, 152, 0, 0.3);
+        background: color-mix(in srgb, var(--m3-warn) 16%, transparent);
+        color: var(--m3-warn);
+        border: 1px solid color-mix(in srgb, var(--m3-warn) 32%, transparent);
       }
       .outage-badge.outage-until-battery-shed,
       .outage-badge.outage-turns-off-shed,
       .outage-badge.outage-shed {
-        background: rgba(244, 67, 54, 0.15);
-        color: #f44336;
-        border: 1px solid rgba(244, 67, 54, 0.3);
+        background: color-mix(in srgb, var(--m3-danger) 16%, transparent);
+        color: var(--m3-danger);
+        border: 1px solid color-mix(in srgb, var(--m3-danger) 32%, transparent);
       }
 
       .breaker-box.off-grid-mode.is-shed {
-        opacity: 0.7;
-        background: var(--card-background-color, #1e1e1e);
-        border: 1px dashed rgba(244, 67, 54, 0.4);
+        opacity: 0.72;
+        background: var(--m3-surface);
+        border: 1px dashed color-mix(in srgb, var(--m3-danger) 42%, transparent);
       }
       .breaker-track.shed-track {
         background: #2a1515 !important;
@@ -1040,9 +1143,9 @@ class PassableSpanPanelCard extends LitElement {
         padding: 0 4px;
       }
       .list-title {
-        font-size: 0.85em;
-        font-weight: 600;
-        color: var(--secondary-text-color);
+        font-size: var(--md-sys-typescale-label-medium-size, 0.85em);
+        font-weight: 700;
+        color: var(--m3-on-surface-variant);
         text-transform: uppercase;
         letter-spacing: 0.05em;
       }
@@ -1052,19 +1155,27 @@ class PassableSpanPanelCard extends LitElement {
         gap: 6px;
         font-size: 0.8em;
         font-weight: 600;
-        color: var(--secondary-text-color);
+        color: var(--m3-on-surface-variant);
         cursor: pointer;
         padding: 6px 12px;
-        border-radius: 16px;
-        background: rgba(128, 128, 128, 0.05);
-        transition: all 0.2s;
+        border-radius: var(--m3-radius-full);
+        background: var(--m3-surface-high);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
+        transition: background var(--m3-effects-fast), color var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
+        user-select: none;
       }
       .sort-btn:hover {
-        background: rgba(128, 128, 128, 0.15);
+        background: var(--m3-surface-highest);
+        color: var(--m3-on-surface);
+      }
+      .sort-btn:active {
+        border-radius: var(--m3-radius-sm);
+        transform: scale(0.95);
       }
       .sort-btn.active {
-        color: var(--primary-color);
-        background: rgba(var(--rgb-primary-color, 33, 150, 243), 0.15);
+        color: var(--m3-on-secondary-container);
+        background: var(--m3-secondary-container);
+        border-color: color-mix(in srgb, var(--m3-primary) 38%, transparent);
       }
       .sort-btn ha-icon {
         --mdc-icon-size: 16px;
@@ -1081,11 +1192,12 @@ class PassableSpanPanelCard extends LitElement {
         grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 20px;
         grid-auto-rows: minmax(70px, auto);
         gap: 6px 8px;
-        background: var(--secondary-background-color, #d8d8d8);
+        background: var(--m3-surface);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         padding: 16px;
-        border-radius: 12px;
+        border-radius: var(--m3-radius-inner);
         position: relative;
-        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+        box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08);
         box-sizing: border-box;
         width: 100%;
         max-width: 100%;
@@ -1100,7 +1212,7 @@ class PassableSpanPanelCard extends LitElement {
         transform: translateX(-50%);
         border-radius: 4px;
         z-index: 0;
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 0 4px rgba(0, 0, 0, 0.45);
       }
       .panel-container.list-mode {
         display: flex;
@@ -1114,21 +1226,22 @@ class PassableSpanPanelCard extends LitElement {
         align-items: center;
         justify-content: center;
         font-size: 11px;
-        font-weight: bold;
-        color: var(--secondary-text-color, #888);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface-variant);
       }
       
       .breaker-box {
         display: flex;
-        background: var(--card-background-color, #fff);
-        color: var(--primary-text-color);
-        border-radius: 8px;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-        border: 1px solid var(--divider-color, #e0e0e0);
+        background: var(--m3-surface-low);
+        color: var(--m3-on-surface);
+        border-radius: var(--m3-radius-sm);
+        box-shadow: var(--md-sys-elevation-level1, 0 2px 5px rgba(0, 0, 0, 0.08));
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 60%, transparent);
         position: relative;
         z-index: 1;
         cursor: pointer;
-        transition: transform 0.1s, box-shadow 0.1s;
+        transition: transform var(--m3-spatial-fast), box-shadow var(--m3-effects-fast);
         width: 100%;
         max-width: 100%;
         min-width: 0;
@@ -1152,12 +1265,12 @@ class PassableSpanPanelCard extends LitElement {
 
       .breaker-box:not(.empty):hover {
         transform: translateY(-1px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        box-shadow: var(--md-sys-elevation-level2, 0 4px 10px rgba(0, 0, 0, 0.14));
       }
       @keyframes pulse-border {
-        0% { border-color: var(--warning-color, #ff9800); }
+        0% { border-color: var(--m3-warn); }
         50% { border-color: transparent; }
-        100% { border-color: var(--warning-color, #ff9800); }
+        100% { border-color: var(--m3-warn); }
       }
       .breaker-box.pending {
         animation: pulse-border 1.5s infinite;
@@ -1167,14 +1280,14 @@ class PassableSpanPanelCard extends LitElement {
       /* Empty Tab Styles */
       .breaker-box.empty {
         background: transparent;
-        border: 2px dashed var(--divider-color, #bbb);
+        border: 2px dashed var(--m3-outline-variant);
         box-shadow: none;
         align-items: center;
         justify-content: center;
         cursor: default;
       }
       .breaker-box.empty .empty-text {
-        color: var(--secondary-text-color, #aaa);
+        color: var(--m3-on-surface-variant);
         font-size: 11px;
         font-weight: 600;
         text-transform: uppercase;
@@ -1205,8 +1318,8 @@ class PassableSpanPanelCard extends LitElement {
         background: inherit;
         overflow: hidden;
       }
-      .col-1 .breaker-content { border-radius: 8px 0 0 8px; }
-      .col-2 .breaker-content { border-radius: 0 8px 8px 0; }
+      .col-1 .breaker-content { border-radius: var(--m3-radius-sm) 0 0 var(--m3-radius-sm); }
+      .col-2 .breaker-content { border-radius: 0 var(--m3-radius-sm) var(--m3-radius-sm) 0; }
 
       .breaker-header {
         display: flex;
@@ -1229,9 +1342,10 @@ class PassableSpanPanelCard extends LitElement {
         text-overflow: ellipsis;
         min-width: 0;
         flex-shrink: 1;
+        color: var(--m3-on-surface);
       }
 
-      /* BREAKER HANDLE & TRACK */
+      /* BREAKER HANDLE & TRACK (Hardware Switch Metaphor) */
       .breaker-switch-area {
         display: flex;
         align-items: center;
@@ -1244,9 +1358,9 @@ class PassableSpanPanelCard extends LitElement {
       .breaker-switch-area.locked {
         cursor: not-allowed;
       }
-      .col-1 .breaker-switch-area { border-radius: 0 8px 8px 0; border-left: 1px solid #111; }
-      .col-2 .breaker-switch-area { border-radius: 8px 0 0 8px; border-right: 1px solid #111; }
-      .col-list .breaker-switch-area { border-radius: 8px 0 0 8px; }
+      .col-1 .breaker-switch-area { border-radius: 0 var(--m3-radius-sm) var(--m3-radius-sm) 0; border-left: 1px solid #111; }
+      .col-2 .breaker-switch-area { border-radius: var(--m3-radius-sm) 0 0 var(--m3-radius-sm); border-right: 1px solid #111; }
+      .col-list .breaker-switch-area { border-radius: var(--m3-radius-sm) 0 0 var(--m3-radius-sm); }
 
       .breaker-track {
         width: 48px;
@@ -1257,7 +1371,7 @@ class PassableSpanPanelCard extends LitElement {
         position: relative;
         display: flex;
         align-items: center;
-        transition: background-color 0.3s;
+        transition: background-color var(--m3-effects-default);
       }
       
       .breaker-track.off {
@@ -1304,7 +1418,8 @@ class PassableSpanPanelCard extends LitElement {
         display: flex;
         gap: 12px;
         font-size: 0.8em;
-        color: var(--secondary-text-color);
+        font-variant-numeric: tabular-nums;
+        color: var(--m3-on-surface-variant);
       }
       .metric {
         display: flex;
@@ -1316,12 +1431,12 @@ class PassableSpanPanelCard extends LitElement {
         opacity: 0.8;
       }
 
-      /* PRIORITY BUTTON (MODERN HYBRID TRIGGER) */
+      /* PRIORITY BUTTON (M3E HYBRID TRIGGER) */
       .priority-btn {
         font-size: 0.72em;
         font-weight: 700;
         padding: 4px 10px;
-        border-radius: 20px;
+        border-radius: var(--m3-radius-full);
         text-transform: uppercase;
         letter-spacing: 0.04em;
         border: 1px solid transparent;
@@ -1331,41 +1446,45 @@ class PassableSpanPanelCard extends LitElement {
         gap: 4px;
         position: relative;
         flex-shrink: 0;
-        transition: all 0.2s ease;
+        transition: background var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
         user-select: none;
       }
       .priority-btn:hover {
-        filter: brightness(1.1);
+        filter: brightness(1.06);
         transform: scale(1.02);
       }
+      .priority-btn:active {
+        border-radius: var(--m3-radius-sm);
+        transform: scale(0.95);
+      }
       .priority-btn.never {
-        background-color: rgba(76, 175, 80, 0.18);
-        color: #4caf50;
-        border-color: rgba(76, 175, 80, 0.4);
+        background-color: color-mix(in srgb, var(--m3-good) 16%, transparent);
+        color: var(--m3-good);
+        border-color: color-mix(in srgb, var(--m3-good) 38%, transparent);
       }
       .priority-btn.soc_threshold {
-        background-color: rgba(255, 152, 0, 0.18);
-        color: #ff9800;
-        border-color: rgba(255, 152, 0, 0.4);
+        background-color: color-mix(in srgb, var(--m3-warn) 16%, transparent);
+        color: var(--m3-warn);
+        border-color: color-mix(in srgb, var(--m3-warn) 38%, transparent);
       }
       .priority-btn.off_grid {
-        background-color: rgba(244, 67, 54, 0.18);
-        color: #f44336;
-        border-color: rgba(244, 67, 54, 0.4);
+        background-color: color-mix(in srgb, var(--m3-danger) 16%, transparent);
+        color: var(--m3-danger);
+        border-color: color-mix(in srgb, var(--m3-danger) 38%, transparent);
       }
       .priority-btn.disabled {
-        background-color: rgba(128, 128, 128, 0.15);
-        color: var(--secondary-text-color);
+        background-color: var(--m3-surface-high);
+        color: var(--m3-on-surface-variant);
         cursor: not-allowed;
         border-color: transparent;
       }
       .priority-btn.active {
-        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--m3-primary) 28%, transparent);
         z-index: 1005 !important;
       }
       .dropdown-arrow {
         --mdc-icon-size: 14px;
-        transition: transform 0.2s ease;
+        transition: transform var(--m3-effects-default);
       }
       .priority-btn.active .dropdown-arrow {
         transform: rotate(180deg);
@@ -1377,16 +1496,17 @@ class PassableSpanPanelCard extends LitElement {
         top: calc(100% + 6px);
         right: 0;
         z-index: 9999 !important;
-        background: var(--card-background-color, #1e1e1e);
-        border: 1px solid var(--divider-color, rgba(255, 255, 255, 0.15));
-        border-radius: 12px;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+        background: var(--m3-surface-high);
+        color: var(--m3-on-surface);
+        border: 1px solid var(--m3-outline-variant);
+        border-radius: var(--m3-radius-lg);
+        box-shadow: var(--md-sys-elevation-level3, 0 8px 24px rgba(0, 0, 0, 0.24));
         padding: 6px;
-        min-width: 160px;
+        min-width: 170px;
         display: flex;
         flex-direction: column;
         gap: 4px;
-        animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        animation: popoverFadeIn var(--m3-effects-default);
       }
       @keyframes popoverFadeIn {
         from {
@@ -1403,32 +1523,37 @@ class PassableSpanPanelCard extends LitElement {
         align-items: center;
         gap: 8px;
         padding: 8px 10px;
-        border-radius: 8px;
+        border-radius: var(--m3-radius-sm);
         font-size: 0.85em;
         font-weight: 600;
-        color: var(--primary-text-color, #fff);
+        color: var(--m3-on-surface);
         cursor: pointer;
-        transition: background-color 0.15s ease;
+        transition: background-color var(--m3-effects-fast), transform var(--m3-spatial-fast);
       }
       .popover-item:hover {
-        background: rgba(255, 255, 255, 0.08);
+        background: var(--m3-state-hover);
+      }
+      .popover-item:active {
+        background: var(--m3-state-press);
+        transform: scale(0.98);
       }
       .popover-item.selected {
-        background: rgba(255, 255, 255, 0.12);
+        background: var(--m3-secondary-container);
+        color: var(--m3-on-secondary-container);
       }
       .popover-icon {
         --mdc-icon-size: 16px;
       }
-      .popover-icon.never { color: #4caf50; }
-      .popover-icon.soc_threshold { color: #ff9800; }
-      .popover-icon.off_grid { color: #f44336; }
+      .popover-icon.never { color: var(--m3-good); }
+      .popover-icon.soc_threshold { color: var(--m3-warn); }
+      .popover-icon.off_grid { color: var(--m3-danger); }
       .popover-label {
         flex-grow: 1;
         white-space: nowrap;
       }
       .check-icon {
         --mdc-icon-size: 14px;
-        color: var(--primary-color, #2196f3);
+        color: var(--m3-primary);
       }
 
       /* MOBILE BOTTOM SHEET MODAL */
@@ -1439,12 +1564,12 @@ class PassableSpanPanelCard extends LitElement {
         width: 100vw;
         height: 100vh;
         z-index: 10000;
-        background: rgba(0, 0, 0, 0.6);
-        backdrop-filter: blur(6px);
+        background: rgba(0, 0, 0, 0.56);
+        backdrop-filter: blur(4px);
         display: flex;
         align-items: flex-end;
         justify-content: center;
-        animation: backdropFade 0.2s ease;
+        animation: backdropFade var(--m3-effects-fast);
         touch-action: none;
         overscroll-behavior: contain;
       }
@@ -1455,12 +1580,13 @@ class PassableSpanPanelCard extends LitElement {
       .bottom-sheet-modal {
         width: 100%;
         max-width: 500px;
-        background: var(--card-background-color, #1e1e1e);
-        border-radius: 20px 20px 0 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        background: var(--m3-surface-high);
+        color: var(--m3-on-surface);
+        border-radius: var(--m3-radius-card) var(--m3-radius-card) 0 0;
+        border-top: 1px solid var(--m3-outline-variant);
         padding: 12px 18px 24px;
-        box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
-        animation: sheetSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: var(--md-sys-elevation-level3, 0 -8px 32px rgba(0, 0, 0, 0.28));
+        animation: sheetSlideUp var(--m3-spatial-default);
         box-sizing: border-box;
         touch-action: pan-y;
         will-change: transform;
@@ -1470,26 +1596,68 @@ class PassableSpanPanelCard extends LitElement {
         to { transform: translateY(0); }
       }
       .sheet-handle {
-        width: 40px;
-        height: 5px;
-        background: rgba(255, 255, 255, 0.35);
-        border-radius: 3px;
-        margin: 4px auto 14px;
+        width: 32px;
+        height: 4px;
+        background: var(--ha-bottom-sheet-handle-color, var(--m3-on-surface-variant));
+        opacity: 0.4;
+        border-radius: var(--m3-radius-full);
+        margin: 2px auto 12px;
         cursor: pointer;
       }
       .sheet-header {
-        margin-bottom: 16px;
-        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        padding-bottom: 10px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--m3-outline-variant);
+        text-align: left;
       }
+      .sheet-header-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1;
+      }
+      .close-button {
+        background: transparent;
+        border: none;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        cursor: pointer;
+        color: var(--m3-on-surface-variant);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--m3-radius-full);
+        flex-shrink: 0;
+        transition: border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast), background var(--m3-effects-fast), color var(--m3-effects-fast);
+      }
+      .close-button:hover {
+        background-color: var(--m3-state-hover);
+        color: var(--m3-on-surface);
+      }
+      .close-button:active {
+        background-color: var(--m3-state-press);
+        border-radius: var(--m3-radius-md);
+        transform: scale(0.92);
+      }
+      .close-button ha-icon { --mdc-icon-size: 20px; }
       .sheet-title {
-        font-size: 1.1em;
-        font-weight: 700;
-        color: var(--primary-text-color, #fff);
+        font-family: var(--ha-font-family-heading, var(--font-family, inherit));
+        font-size: var(--md-sys-typescale-title-large-size, 1.15em);
+        font-weight: var(--md-sys-typescale-emphasized-title-large-weight, 600);
+        color: var(--m3-on-surface);
       }
       .sheet-subtitle {
-        font-size: 0.85em;
-        color: var(--secondary-text-color, #aaa);
+        font-size: var(--md-sys-typescale-body-medium-size, 0.85em);
+        color: var(--m3-on-surface-variant);
         margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .sheet-options {
         display: flex;
@@ -1501,40 +1669,43 @@ class PassableSpanPanelCard extends LitElement {
         align-items: center;
         gap: 12px;
         padding: 12px 14px;
-        border-radius: 12px;
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--m3-radius-md);
+        background: var(--m3-surface);
+        border: 1px solid color-mix(in srgb, var(--m3-outline-variant) 55%, transparent);
         cursor: pointer;
-        transition: all 0.15s ease;
+        transition: background var(--m3-effects-fast), border-color var(--m3-effects-fast), border-radius var(--m3-spatial-fast), transform var(--m3-spatial-fast);
+      }
+      .sheet-option-row:hover:not(.selected) {
+        background: var(--m3-surface-highest);
       }
       .sheet-option-row:active {
+        border-radius: var(--m3-radius-sm);
         transform: scale(0.98);
-        background: rgba(255, 255, 255, 0.08);
       }
       .sheet-option-row.selected {
-        border-color: rgba(255, 255, 255, 0.25);
-        background: rgba(255, 255, 255, 0.08);
+        border-color: color-mix(in srgb, var(--m3-primary) 42%, transparent);
+        background: var(--m3-secondary-container);
       }
       .sheet-icon-wrapper {
         width: 36px;
         height: 36px;
-        border-radius: 10px;
+        border-radius: var(--m3-radius-sm);
         display: flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
       }
       .sheet-icon-wrapper.never {
-        background: rgba(76, 175, 80, 0.18);
-        color: #4caf50;
+        background: color-mix(in srgb, var(--m3-good) 18%, transparent);
+        color: var(--m3-good);
       }
       .sheet-icon-wrapper.soc_threshold {
-        background: rgba(255, 152, 0, 0.18);
-        color: #ff9800;
+        background: color-mix(in srgb, var(--m3-warn) 18%, transparent);
+        color: var(--m3-warn);
       }
       .sheet-icon-wrapper.off_grid {
-        background: rgba(244, 67, 54, 0.18);
-        color: #f44336;
+        background: color-mix(in srgb, var(--m3-danger) 18%, transparent);
+        color: var(--m3-danger);
       }
       .sheet-icon-wrapper ha-icon {
         --mdc-icon-size: 20px;
@@ -1547,16 +1718,16 @@ class PassableSpanPanelCard extends LitElement {
       .sheet-option-label {
         font-weight: 700;
         font-size: 0.95em;
-        color: var(--primary-text-color, #fff);
+        color: var(--m3-on-surface);
       }
       .sheet-option-desc {
         font-size: 0.78em;
-        color: var(--secondary-text-color, #aaa);
+        color: var(--m3-on-surface-variant);
         margin-top: 2px;
       }
       .sheet-check-icon {
         --mdc-icon-size: 20px;
-        color: var(--primary-color, #2196f3);
+        color: var(--m3-primary);
       }
 
       /* RESPONSIVE DESIGN FOR SMALLER SCREENS */
@@ -1590,7 +1761,7 @@ class PassableSpanPanelCard extends LitElement {
 
         .breaker-content {
           padding: 8px 10px !important;
-          border-radius: 0 8px 8px 0 !important;
+          border-radius: 0 var(--m3-radius-sm) var(--m3-radius-sm) 0 !important;
           min-width: 0;
         }
 
@@ -1606,7 +1777,7 @@ class PassableSpanPanelCard extends LitElement {
         
         .breaker-switch-area {
           padding: 0 10px !important;
-          border-radius: 8px 0 0 8px !important;
+          border-radius: var(--m3-radius-sm) 0 0 var(--m3-radius-sm) !important;
           border: none !important;
           border-right: 1px solid #111 !important;
         }
@@ -1634,6 +1805,16 @@ class PassableSpanPanelCard extends LitElement {
         .priority-btn {
           padding: 3px 8px;
           font-size: 0.65em;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
         }
       }
     `;
@@ -1809,6 +1990,7 @@ class PassableSpanPanelCardEditor extends LitElement {
         flex-direction: column;
         gap: 16px;
         margin-top: 8px;
+        font-family: var(--ha-font-family-body, var(--font-family, inherit));
       }
       .option-row {
         display: flex;
@@ -1818,40 +2000,40 @@ class PassableSpanPanelCardEditor extends LitElement {
       .label {
         font-weight: 600;
         font-size: 0.9em;
-        color: var(--primary-text-color);
+        color: var(--md-sys-color-on-surface, var(--primary-text-color));
       }
       .input-text {
         width: 100%;
         padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid var(--divider-color, #e0e0e0);
-        background: var(--card-background-color, #fff);
-        color: var(--primary-text-color);
+        border-radius: var(--md-sys-shape-corner-small, 8px);
+        border: 1px solid var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.25)));
+        background: var(--md-sys-color-surface-container-highest, var(--card-background-color, rgba(128, 128, 128, 0.08)));
+        color: var(--md-sys-color-on-surface, var(--primary-text-color));
         font-size: 0.95em;
         box-sizing: border-box;
       }
-      .input-text:focus {
-        outline: none;
-        border-color: var(--primary-color, #0284c7);
+      .input-text:focus-visible {
+        outline: var(--wa-focus-ring, 3px solid var(--md-sys-color-secondary, var(--primary-color)));
+        outline-offset: 2px;
       }
       .help-text {
         font-size: 0.75em;
-        color: var(--secondary-text-color, #757575);
+        color: var(--md-sys-color-on-surface-variant, var(--secondary-text-color));
       }
       ha-entity-picker {
         width: 100%;
       }
       .advanced-section {
-        border: 1px solid var(--divider-color, rgba(128, 128, 128, 0.2));
-        border-radius: 8px;
-        padding: 8px 12px;
-        background: rgba(128, 128, 128, 0.05);
+        border: 1px solid var(--md-sys-color-outline-variant, var(--divider-color, rgba(128, 128, 128, 0.2)));
+        border-radius: var(--md-sys-shape-corner-large, 16px);
+        padding: 10px 14px;
+        background: var(--md-sys-color-surface-container, var(--card-background-color, rgba(128, 128, 128, 0.06)));
       }
       .advanced-section summary {
         cursor: pointer;
         font-weight: 600;
         font-size: 0.9em;
-        color: var(--primary-text-color);
+        color: var(--md-sys-color-primary, var(--primary-color));
       }
       .details-content {
         display: flex;
